@@ -1,0 +1,73 @@
+============================================================================
+ FEMM_INTERFACE V01 - ejecutable autocontenido
+ Caracterizacion de maquinas PMSM con FEMM 4.2
+============================================================================
+
+CONTENIDO
+---------
+  femm_interface.exe   la aplicacion completa: NO necesita Python ni
+                       ninguna libreria instalada (incluye numpy,
+                       matplotlib, pyfemm y la interfaz).
+  registrar_femm.ps1   registro COM de FEMM (ver requisitos).
+
+REQUISITOS EN EL PC DONDE SE USE
+--------------------------------
+  1. Windows 64 bits.
+  2. FEMM 4.2 instalado (https://www.femm.info). El ejecutable NO incluye
+     FEMM: lo controla por COM, igual que pyfemm.
+  3. Si al ejecutar una simulacion aparece un error "Class not
+     registered": clic derecho sobre registrar_femm.ps1 -> Ejecutar con
+     PowerShell (pide permisos de administrador). Si FEMM no esta en
+     D:\Programas\femm42, editar la ruta al inicio del script o
+     ejecutarlo como:
+        powershell -File registrar_femm.ps1 -FemmExe "C:\ruta\femm.exe"
+
+USO
+---
+  Doble clic en femm_interface.exe. La primera vez puede tardar unos
+  segundos en abrir (se descomprime en una carpeta temporal) y Windows
+  SmartScreen puede pedir confirmacion ("Mas informacion" -> "Ejecutar de
+  todas formas"): es normal en ejecutables sin firma digital.
+
+  Elegir .FEM (circuitos A, B, C; maquina completa centrada en 0,0, en
+  mm), carpeta de salida, parametros y ejecutar cada simulacion desde su
+  pestana. Cada campo tiene un boton "?" que explica el parametro.
+
+NOVEDADES RESPECTO A V00
+------------------------
+  - Boton "?" de ayuda en cada campo.
+  - Tipo de rotor interno / externo (V00 solo soportaba rotor externo).
+  - Chequeo de polos antes de simular: imanes del .FEM (H_c > 0) =
+    2 x pares de polos x imanes por polo.
+  - Chequeo del radio de interfaz contra la geometria: avisa si pasa por
+    nodos, corta la geometria o el tipo de rotor esta mal, y si el radio
+    de torque daria torque = 0 ofrece el radio correcto.
+  - Curva de torque contra el angulo de carga REAL delta (calibracion del
+    eje d con 2 solves en vacio; 90 grad = eje q). Se corta sola si los
+    primeros casos dan torque 0.
+  - Radio de rotacion y radio de torque separados.
+  - Pool de FEMM robusto: cancelar, timeout sin avance o cerrar la
+    ventana cierran todas las instancias femm.exe/fkn.exe (V00 las dejaba
+    ocultas); los resultados parciales se conservan.
+  - Prueba rapida (smoke) en subcarpeta smoke\ (no pisa resultados).
+  - Parametros dq con posiciones parciales ("solo X/N posiciones").
+  - Copia limpia del modelo para cada caso; borrado de temporales con
+    reintentos; columna izquierda con scroll en pantallas bajas.
+
+NOTAS
+-----
+  - El .exe corre las mismas simulaciones en paralelo (N instancias de
+    FEMM ocultas); cada worker es un proceso hijo del propio .exe.
+  - Version generada el 2026-12-22 a partir de femm_interface (app.py,
+    ayuda.py y simulaciones/) con PyInstaller 6.21, Python 3.11.9 de 64
+    bits. V00 queda intacta en su carpeta.
+  - Verificacion interna disponible (sin interfaz):
+        femm_interface.exe --smoke-test <archivo.FEM> <carpeta_salida>
+                           [pares_polos] [r_interfaz] [externo|interno]
+    corre 2 solves de torque + 2 de calibracion y deja
+    smoke_test_log.txt. Por defecto 23 pares, 149.5 mm, externo
+    (motor_0). Ej. motor rapido:
+        femm_interface.exe --smoke-test diseno_rapido.FEM salida 2 25.125 interno
+    Verificado el 2026-12-22 con diseno_rapido.FEM: codigo 0, calibracion
+    theta0 = +90 grad (ABC), sin procesos FEMM residuales.
+============================================================================

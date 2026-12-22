@@ -1,0 +1,45 @@
+============================================================================
+ FEMM_INTERFACE V00 - ejecutable autocontenido
+ Caracterizacion de maquinas PMSM con FEMM 4.2
+============================================================================
+
+CONTENIDO
+---------
+  femm_interface.exe   la aplicacion completa: NO necesita Python ni
+                       ninguna libreria instalada (incluye numpy,
+                       matplotlib, pyfemm y la interfaz).
+  registrar_femm.ps1   registro COM de FEMM (ver requisitos).
+
+REQUISITOS EN EL PC DONDE SE USE
+--------------------------------
+  1. Windows 64 bits.
+  2. FEMM 4.2 instalado (https://www.femm.info). El ejecutable NO incluye
+     FEMM: lo controla por COM, igual que pyfemm.
+  3. Si al ejecutar una simulacion aparece un error "Class not
+     registered": clic derecho sobre registrar_femm.ps1 -> Ejecutar con
+     PowerShell (pide permisos de administrador). Si FEMM no esta en
+     D:\Programas\femm42, editar la ruta al inicio del script o
+     ejecutarlo como:
+        powershell -File registrar_femm.ps1 -FemmExe "C:\ruta\femm.exe"
+
+USO
+---
+  Doble clic en femm_interface.exe. La primera vez puede tardar unos
+  segundos en abrir (se descomprime en una carpeta temporal) y Windows
+  SmartScreen puede pedir confirmacion ("Mas informacion" -> "Ejecutar de
+  todas formas"): es normal en ejecutables sin firma digital.
+
+  El flujo es el mismo de siempre: elegir .FEM (con circuitos A, B, C),
+  carpeta de salida, parametros y ejecutar cada simulacion desde su
+  pestana. Ver el README.txt de femm_interface para el detalle completo.
+
+NOTAS
+-----
+  - El .exe corre las mismas simulaciones en paralelo (N instancias de
+    FEMM ocultas); cada worker es un proceso hijo del propio .exe.
+  - Version generada el 2026-07-13 a partir de femm_interface (app.py +
+    simulaciones/) con PyInstaller 6.21, Python 3.11 de 64 bits.
+  - Verificacion interna disponible:
+        femm_interface.exe --smoke-test <archivo.FEM> <carpeta_salida>
+    corre 2 solves de torque y deja smoke_test_log.txt (sin interfaz).
+============================================================================
