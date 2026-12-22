@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Salidas de PyInstaller (las versiones publicadas van en V00/, V01/, ...)
+build/
+dist/
+*.zip
+
+# Resultados y temporales de simulacion
+tmp_paralelo/
+tmp*/
+smoke_test_log.txt
+*.ans
